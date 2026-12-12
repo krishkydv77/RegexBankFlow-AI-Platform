@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regex Bank, Jaipur — Digital Banking & AI Portal</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-light: #13315c;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --emerald: #059669;
+      --rose: #dc2626;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); }
+
+    /* Navbar */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #fff;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 18px rgba(11, 37, 69, 0.18);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-badge {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff;
+    }
+    .brand h1 { font-size: 20px; letter-spacing: 0.3px; }
+    .brand p { font-size: 12px; color: #cbd5e1; }
+    nav { display: flex; gap: 18px; align-items: center; }
+    nav a {
+      color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 500;
+      padding: 7px 12px; border-radius: 6px; transition: 0.2s;
+    }
+    nav a:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(120deg, #0b2545 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 36px 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero h2 { font-size: 28px; margin-bottom: 8px; }
+    .hero p { color: #dbeafe; font-size: 14px; line-height: 1.6; max-width: 620px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat-box {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+      padding: 14px; border-radius: 10px; backdrop-filter: blur(6px);
+    }
+    .stat-box span { font-size: 11px; color: #bfdbfe; text-transform: uppercase; }
+    .stat-box strong { display: block; font-size: 20px; margin-top: 4px; }
+
+    /* Container & Cards */
+    .container { max-width: 1240px; margin: 28px auto; padding: 0 20px; display: grid; gap: 24px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .card-header h3 { font-size: 17px; color: var(--navy); }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: var(--gold-soft); color: #92400e;
+    }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: span 2; }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; outline: none; transition: 0.2s;
+    }
+    input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+    .btn {
+      padding: 11px 16px; border: none; border-radius: 8px; font-size: 14px;
+      font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-approve { background: var(--emerald); color: #fff; }
+    .btn-approve:hover { background: #047857; }
+    .btn-reject { background: var(--rose); color: #fff; }
+    .btn-reject:hover { background: #b91c1c; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Dual Approval Panel */
+    .approval-box {
+      margin-top: 16px; padding: 16px; border-radius: 10px;
+      background: #f8fafc; border: 1px dashed #94a3b8;
+    }
+    .step-badges { display: flex; gap: 10px; margin-bottom: 12px; }
+    .step-badge {
+      flex: 1; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; text-align: center;
+    }
+    .step-badge.active { border-color: var(--gold); background: var(--gold-soft); color: #92400e; }
+    .step-badge.done { border-color: var(--emerald); background: #d1fae5; color: #065f46; }
+    .reaction-banner {
+      margin-top: 12px; padding: 11px 14px; border-radius: 8px; font-size: 13px;
+      background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a;
+    }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; }
+    .status-active { color: var(--emerald); font-weight: 700; }
+    .status-closed { color: var(--rose); font-weight: 700; }
+
+    /* Floating RAG Chatbot */
+    .chat-launcher {
+      position: fixed; bottom: 24px; right: 24px; z-index: 90;
+      background: linear-gradient(135deg, var(--navy), #1d4ed8); color: #fff;
+      border: none; border-radius: 999px; padding: 14px 20px; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(11,37,69,0.32); cursor: pointer;
+    }
+    .chat-widget {
+      position: fixed; bottom: 84px; right: 24px; width: 390px; max-width: calc(100vw - 32px);
+      height: 530px; background: #fff; border-radius: 16px; border: 1px solid var(--border);
+      box-shadow: 0 18px 45px rgba(15,23,42,0.24); display: none; flex-direction: column;
+      overflow: hidden; z-index: 95;
+    }
+    .chat-widget.open { display: flex; }
+    .chat-head {
+      background: var(--navy); color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .chat-messages {
+      flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      background: #f8fafc;
+    }
+    .msg {
+      max-width: 86%; padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .msg.user { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 3px; }
+    .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 3px; }
+    .msg-link {
+      display: inline-block; margin-top: 8px; padding: 6px 11px; border-radius: 6px;
+      background: var(--gold); color: #fff; text-decoration: none; font-weight: 600; font-size: 12px;
+    }
+    .bank-approval-card {
+      margin-top: 8px; padding: 10px; border-radius: 8px; background: #fef3c7; border: 1px solid #f59e0b;
+    }
+    .chat-input-row {
+      display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: #fff;
+    }
+    .chat-input-row input { flex: 1; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#e2e8f0; color:#334155; }
+    .badge.DONE { background:#d1fae5; color:#065f46; } .badge.PENDING, .badge.RETRY { background:#fef3c7; color:#92400e; }
+    .badge.PROCESSING { background:#dbeafe; color:#1e40af; } .badge.DEAD, .badge.HIGH { background:#fee2e2; color:#b91c1c; }
+    .badge.WARN { background:#ffedd5; color:#9a3412; }
+    .auto-stats { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .auto-note { font-size:12px; color:var(--muted); margin:6px 0 10px; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:11px; word-break:break-all; }
+    .hint { font-size: 11px; color: var(--muted); }
+    .src-tag { margin-top: 6px; font-size: 10px; color: var(--muted); }
+    .msg code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; padding: 22px; width: 380px; max-width: calc(100vw - 32px); box-shadow: 0 20px 50px rgba(15,23,42,0.35); }
+    .modal h4 { color: var(--navy); margin-bottom: 8px; font-size: 16px; }
+    .modal p { font-size: 14px; color: var(--text); line-height: 1.5; margin-bottom: 16px; }
+    .modal .row { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-ghost { background: #e2e8f0; color: var(--text); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    @media (max-width: 860px) { .hero, .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-badge">RB</div>
+    <div>
+      <h1>Regex Bank, Jaipur</h1>
+      <p>MI Road Head Office • IFSC: REGX0000101 • Dual-Approval Core Banking</p>
+    </div>
+  </div>
+  <nav>
+    <a href="#open-account-section">Open Account</a>
+    <a href="#transfer-section">Fund Transfer</a>
+    <a href="#accounts-list-section">Accounts & Ledger</a>
+    <a href="#automation-section">Automation Agent</a>
+    <a href="#" onclick="toggleChat(true); return false;">AI Bank Assistant</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <h2>Trusted Digital Banking from the Pink City, Jaipur</h2>
+    <p>
+      Open instant Savings or Current accounts, execute atomic MySQL fund transfers protected by
+      <strong>Two-Step Human-in-the-Loop Approval (Customer + Regex Bank Officer)</strong>, and ask
+      our RAG-powered Jaipur Banking Assistant anytime.
+    </p>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-box"><span>Total Accounts</span><strong id="stat-accounts">0</strong></div>
+    <div class="stat-box"><span>Active Balance</span><strong id="stat-balance">₹0</strong></div>
+    <div class="stat-box"><span>Transactions</span><strong id="stat-txns">0</strong></div>
+  </div>
+</section>
+
+<main class="container">
+  <div class="grid-2">
+    <!-- 1. Open Account Section -->
+    <section class="card" id="open-account-section">
+      <div class="card-header">
+        <h3>1. Open New Bank Account</h3>
+        <span class="pill">Instant MySQL Onboarding</span>
+      </div>
+      <form id="open-account-form" class="form-grid">
+        <div class="form-group">
+          <label>Account ID (Unique)</label>
+          <input type="text" id="acc-id" placeholder="e.g., ACC1001" required />
+        </div>
+        <div class="form-group">
+          <label>Account Holder Name</label>
+          <input type="text" id="acc-name" placeholder="e.g., Aarav Sharma" required />
+        </div>
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="text" id="acc-phone" placeholder="98290XXXXX" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="acc-email" placeholder="aarav@jaipur.in" />
+        </div>
+        <div class="form-group">
+          <label>Jaipur Branch</label>
+          <select id="acc-branch">
+            <option value="MI Road, Jaipur">MI Road, Jaipur (Main)</option>
+            <option value="Malviya Nagar, Jaipur">Malviya Nagar, Jaipur</option>
+            <option value="Vaishali Nagar, Jaipur">Vaishali Nagar, Jaipur</option>
+            <option value="Mansarovar, Jaipur">Mansarovar, Jaipur</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Account Type</label>
+          <select id="acc-type">
+            <option value="SAVINGS">SAVINGS (4.25% p.a.)</option>
+            <option value="CURRENT">CURRENT (Vyapar Plus)</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Initial Deposit (₹)</label>
+          <input type="number" id="acc-deposit" min="0" max="999999999.99" step="0.01" inputmode="decimal" value="10000" required />
+          <small class="hint">Any amount, e.g. 10012 or 23456.10 (up to 2 decimal places).</small>
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary">Create Regex Bank Account</button>
+        </div>
+      </form>
+      <div id="open-acc-msg" class="reaction-banner" style="display:none;"></div>
+    </section>
+
+    <!-- 2. Fund Transfer + Dual Human Approval Section -->
+    <section class="card" id="transfer-section">
+      <div class="card-header">
+        <h3>2. Fund Transfer (Dual Human Approval)</h3>
+        <span class="pill">Customer + Bank Guard</span>
+      </div>
+      <form id="transfer-form" class="form-grid">
+        <div class="form-group">
+          <label>Transaction Thread ID</label>
+          <input type="text" id="txn-thread" required />
+        </div>
+        <div class="form-group">
+          <label>Amount (₹)</label>
+          <input type="number" id="txn-amount" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" value="1000" required />
+          <small class="hint">Any amount up to the sender's balance.</small>
+        </div>
+        <div class="form-group">
+          <label>From Account (Sender)</label>
+          <input type="text" id="txn-from" placeholder="ACC1001" required />
+          <small class="hint" id="from-hint"></small>
+        </div>
+        <div class="form-group">
+          <label>To Account (Receiver)</label>
+          <input type="text" id="txn-to" placeholder="ACC1002" required />
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary">Initiate Transfer & Request Approvals</button>
+        </div>
+      </form>
+
+      <!-- Live Approval Console -->
+      <div class="approval-box" id="approval-console">
+        <div class="step-badges">
+          <div class="step-badge" id="badge-customer">1st Approval: CUSTOMER</div>
+          <div class="step-badge" id="badge-bank">2nd Approval: REGEX BANK</div>
+        </div>
+        <div id="approval-prompt" style="font-size:13px; color:#334155; margin-bottom:10px;">
+          Initiate a transfer above to trigger 1st Customer Approval and 2nd Bank Officer Approval.
+        </div>
+        <div id="approval-buttons" style="display:none; gap:10px;">
+          <button type="button" class="btn btn-approve" onclick="submitTransferDecision('yes')">Approve (YES)</button>
+          <button type="button" class="btn btn-reject" onclick="submitTransferDecision('no')">Reject (NO)</button>
+        </div>
+        <div id="transfer-reaction" class="reaction-banner" style="display:none;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3. Accounts Directory (with Current Balances & Delete Action) -->
+  <section class="card" id="accounts-list-section">
+    <div class="card-header">
+      <h3>3. Live MySQL Accounts & Current Balances</h3>
+      <button class="btn btn-primary btn-sm" onclick="refreshAll()">Refresh Data</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Account ID</th>
+            <th>Holder Name</th>
+            <th>Branch</th>
+            <th>Type</th>
+            <th>Current Balance</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="accounts-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Recent Transaction Ledger -->
+  <section class="card">
+    <div class="card-header">
+      <h3>4. MySQL Transaction Ledger</h3>
+      <span class="pill">Atomic Audit Trail</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Txn ID</th>
+            <th>Type</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Amount</th>
+            <th>Customer</th>
+            <th>Bank</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="txns-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. Event-Triggered Automation Agent -->
+  <section class="card" id="automation-section">
+    <div class="card-header">
+      <h3>5. Event-Triggered Automation Agent</h3>
+      <span class="pill" id="auto-worker-pill">Agent: …</span>
+    </div>
+    <p class="auto-note">Webhook / internal event &rarr; durable queue &rarr; agent runs the trigger's workflow &rarr;
+      retry with backoff &rarr; Dead Letter Queue (DLQ). Duplicate events are ignored (idempotent).</p>
+    <div class="auto-stats" id="auto-stats"></div>
+    <div id="testlab" style="display:none; border:1px dashed #94a3b8; border-radius:12px; padding:14px; margin-bottom:14px;">
+      <h4 style="margin-bottom:4px;">Webhook Test Lab</h4>
+      <p class="auto-note">Browser se webhook test karein. Server khud signature lagakar bhejta hai (asli webhook jaisa hi raasta).</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:10px;">
+        <div><label>Account ID</label><input type="text" id="lab-account" placeholder="ACC1001" /></div>
+        <div><label>Amount (₹)</label><input type="number" id="lab-amount" min="0.01" step="0.01" value="500.50" /></div>
+        <div><label>Event ID (idempotency key)</label><input type="text" id="lab-event" /></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" onclick="labSend({})">1. Send webhook</button>
+        <button class="btn btn-ghost btn-sm" onclick="labNewId()">New Event ID</button>
+        <button class="btn btn-reject btn-sm" onclick="labSend({wrong_signature:true})">Send with WRONG signature</button>
+        <button class="btn btn-primary btn-sm" onclick="labSend({repeat:10})">Send same event 10&times; at once</button>
+      </div>
+      <div class="auto-note" id="lab-result" style="background:#f8fafc; padding:8px; border-radius:8px; display:none;"></div>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+      <button class="btn btn-primary btn-sm" onclick="simulateEvent(2,false)">Retry demo: fail 2&times; then succeed</button>
+      <button class="btn btn-reject btn-sm" onclick="simulateEvent(20,false)">Retry demo: always fails (&rarr; DLQ after max attempts)</button>
+      <button class="btn btn-reject btn-sm" onclick="simulateEvent(0,true)">Poison event (&rarr; DLQ at once)</button>
+      <button class="btn btn-primary btn-sm demo-only" style="display:none" onclick="stuckEvent()">Worker-crash demo</button>
+      <button class="btn btn-ghost btn-sm" onclick="refreshAutomation()">Refresh</button>
+    </div>
+
+    <h4 style="margin:10px 0 6px;">Recent events (queue)</h4>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Event key</th><th>Trigger</th><th>Status</th><th>Attempts</th><th>Steps done</th><th>Next retry</th><th>Last error</th></tr></thead>
+      <tbody id="auto-events-tbody"></tbody>
+    </table></div>
+
+    <h4 style="margin:16px 0 6px;">Dead Letter Queue</h4>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Event key</th><th>Trigger</th><th>Reason</th><th>Attempts</th><th>Last error</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="auto-dlq-tbody"></tbody>
+    </table></div>
+
+    <h4 style="margin:16px 0 6px;">Agent actions (SMS / alerts / tasks)</h4>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Time</th><th>Type</th><th>Severity</th><th>Account</th><th>Message</th></tr></thead>
+      <tbody id="auto-actions-tbody"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<!-- Floating RAG Chatbot -->
+<button class="chat-launcher" onclick="toggleChat()">Ask Regex Bank AI</button>
+<div class="chat-widget" id="chat-widget">
+  <div class="chat-head">
+    <div>
+      <strong style="font-size:14px;">Regex Bank, Jaipur AI</strong>
+      <div style="font-size:11px; color:#cbd5e1;">RAG Knowledge + Bank Approval Guard</div>
+    </div>
+    <button onclick="toggleChat(false)" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="msg bot">Namaste! Main <strong>Regex Bank, Jaipur</strong> ka AI Assistant hoon. Aap mujhse account opening, fund transfer, FD/Loan rates, ya Jaipur branches ke baare mein puchh sakte hain.</div>
+  </div>
+  <form class="chat-input-row" onsubmit="sendChat(event)">
+    <input type="text" id="chat-input" placeholder="Ask about Regex Bank, Jaipur..." required />
+    <button type="submit" class="btn btn-primary btn-sm">Send</button>
+  </form>
+</div>
+
+<div class="modal-bg" id="confirm-modal">
+  <div class="modal">
+    <h4 id="confirm-title"></h4>
+    <p id="confirm-text"></p>
+    <div class="row">
+      <button type="button" class="btn btn-ghost" id="confirm-no">No, go back</button>
+      <button type="button" class="btn btn-primary" id="confirm-yes">Yes, confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let activeTxnThread = null;
+  let activeStage = null;
+  let busy = false;
+  let accountsMap = {};
+  const rid = () => Math.random().toString(36).slice(2, 10);
+  const chatSession = 'sess-' + rid();
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const inr = (n) => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const errText = (d) => Array.isArray(d?.detail)
+    ? d.detail.map(e => (e.msg || '').replace(/^Value error, /, '')).join(' | ')
+    : (d?.detail || 'Something went wrong');
+  // "23456.10000" is fine (=23456.1); "10.255" is not (max 2 real decimals)
+  const hasMoreThan2Decimals = (str) => /\./.test(str) && !/^\d+(\.\d{0,2}0*)?$/.test(str.trim());
+
+  async function api(path, opts) {
+    const res = await fetch(path, opts);
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    return { ok: res.ok, data };
+  }
+  const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  // ---------- Yes / No confirmation popup ----------
+  function askConfirm(title, message, yesLabel = 'Yes, confirm') {
+    return new Promise((resolve) => {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = message;
+      const yes = document.getElementById('confirm-yes'), no = document.getElementById('confirm-no');
+      yes.textContent = yesLabel;
+      const modal = document.getElementById('confirm-modal');
+      const done = (v) => { modal.classList.remove('open'); yes.onclick = no.onclick = null; resolve(v); };
+      yes.onclick = () => done(true);
+      no.onclick = () => done(false);
+      modal.classList.add('open');
+    });
+  }
+
+  function newTxnId() {
+    document.getElementById('txn-thread').value = 'txn-' + Date.now().toString().slice(-6) + rid().slice(0, 2);
+  }
+
+  function toggleChat(forceState) {
+    const w = document.getElementById('chat-widget');
+    if (typeof forceState === 'boolean') w.classList.toggle('open', forceState);
+    else w.classList.toggle('open');
+  }
+
+  async function refreshAll() {
+    const [a, t] = await Promise.all([api('/accounts'), api('/transactions')]);
+    const accounts = a.data.accounts || [];
+    const txns = t.data.transactions || [];
+    accountsMap = Object.fromEntries(accounts.map(x => [x.account_id, x]));
+
+    const active = accounts.filter(x => x.status === 'ACTIVE');
+    document.getElementById('stat-accounts').textContent = active.length;
+    document.getElementById('stat-balance').textContent = inr(active.reduce((s, x) => s + Number(x.balance || 0), 0));
+    document.getElementById('stat-txns').textContent = txns.length;
+
+    document.getElementById('accounts-tbody').innerHTML = accounts.map(x => `
+      <tr>
+        <td><strong>${esc(x.account_id)}</strong></td>
+        <td>${esc(x.holder_name)}</td>
+        <td>${esc(x.branch)}</td>
+        <td>${esc(x.account_type)}</td>
+        <td><strong>${inr(x.balance)}</strong></td>
+        <td class="${x.status === 'ACTIVE' ? 'status-active' : 'status-closed'}">${esc(x.status)}</td>
+        <td>${x.status === 'ACTIVE'
+          ? `<button class="btn btn-reject btn-sm" data-close="${esc(x.account_id)}">Close</button>` : '—'}</td>
+      </tr>`).join('');
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeAccount(b.dataset.close));
+
+    document.getElementById('txns-tbody').innerHTML = txns.map(x => `
+      <tr>
+        <td>#${x.txn_id}</td><td>${esc(x.txn_type)}</td><td>${esc(x.from_account || '—')}</td><td>${esc(x.to_account || '—')}</td>
+        <td><strong>${inr(x.amount)}</strong></td>
+        <td>${x.customer_approved ? 'YES' : 'NO'}</td><td>${x.bank_approved ? 'YES' : 'NO'}</td>
+        <td class="status-active">${esc(x.status)}</td>
+      </tr>`).join('');
+    showBalanceHint();
+  }
+
+  function showBalanceHint() {
+    const id = document.getElementById('txn-from').value.trim().toUpperCase();
+    const el = document.getElementById('from-hint');
+    const acc = accountsMap[id];
+    if (!id) { el.textContent = ''; return; }
+    el.textContent = acc ? `Available balance: ${inr(acc.balance)} (${acc.status})` : 'Account not found';
+    el.style.color = acc && acc.status === 'ACTIVE' ? '#065f46' : '#b91c1c';
+  }
+
+  // ---------- Open account ----------
+  document.getElementById('open-account-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const box = document.getElementById('open-acc-msg');
+    box.style.display = 'block';
+    const depositStr = document.getElementById('acc-deposit').value;
+    if (hasMoreThan2Decimals(depositStr)) { box.textContent = 'Error: Deposit can have at most 2 decimal places (paise).'; return; }
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    box.textContent = 'Creating account in MySQL...';
+    const { ok, data } = await post('/accounts/open', {
+      account_id: document.getElementById('acc-id').value,
+      holder_name: document.getElementById('acc-name').value,
+      phone: document.getElementById('acc-phone').value,
+      email: document.getElementById('acc-email').value,
+      branch: document.getElementById('acc-branch').value,
+      account_type: document.getElementById('acc-type').value,
+      initial_deposit: Number(depositStr),
+    });
+    if (btn) btn.disabled = false;
+    if (!ok) { box.textContent = 'Error: ' + errText(data); return; }
+    box.textContent = data.reaction || 'Account opened!';
+    e.target.reset();
+    document.getElementById('acc-deposit').value = 10000;
+    refreshAll();
+  });
+
+  async function closeAccount(accountId) {
+    const yes = await askConfirm('Close account?', `Are you sure you want to close account ${accountId} in Regex Bank, Jaipur? The remaining balance will be paid out to the holder.`, 'Yes, close it');
+    if (!yes) return;
+    const { ok, data } = await api(`/accounts/${encodeURIComponent(accountId)}`, { method: 'DELETE' });
+    alert(ok ? (data.reaction || 'Account closed.') : errText(data));
+    refreshAll();
+  }
+
+  // ---------- Transfer with 2 confirmed approvals ----------
+  function updateApprovalUI(data) {
+    const cBadge = document.getElementById('badge-customer'), bBadge = document.getElementById('badge-bank');
+    const promptEl = document.getElementById('approval-prompt'), btns = document.getElementById('approval-buttons');
+    const reactEl = document.getElementById('transfer-reaction');
+    cBadge.className = 'step-badge'; bBadge.className = 'step-badge';
+    activeStage = null;
+
+    if (data.status === 'PAUSED_FOR_APPROVAL') {
+      btns.style.display = 'flex';
+      activeStage = data.waiting_for;
+      if (data.waiting_for === 'CUSTOMER') {
+        cBadge.classList.add('active');
+        promptEl.innerHTML = `<strong>1st Approval Required (CUSTOMER):</strong> ${esc(data.interrupt.message)}`;
+      } else {
+        cBadge.classList.add('done'); bBadge.classList.add('active');
+        promptEl.innerHTML = `<strong>2nd Approval Required (REGEX BANK OFFICER):</strong> ${esc(data.interrupt.message)}`;
+      }
+    } else {
+      btns.style.display = 'none';
+      if (data.approval_progress?.customer_decision === 'yes') cBadge.classList.add('done');
+      if (data.approval_progress?.bank_decision === 'yes') bBadge.classList.add('done');
+      promptEl.textContent = (data.approval_progress?.summary || 'Workflow finished.') + `  [Thread ID: ${data.thread_id}]`;
+    }
+    if (data.reaction) { reactEl.style.display = 'block'; reactEl.textContent = data.reaction; }
+    if (data.idempotent_replay) {
+      reactEl.style.display = 'block';
+      reactEl.textContent = 'Same Thread ID: NO new transfer was started. Showing the existing result. | ' + (data.reaction || '');
+    }
+  }
+
+  document.getElementById('transfer-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const amountStr = document.getElementById('txn-amount').value;
+    const from = document.getElementById('txn-from').value.trim().toUpperCase();
+    const amount = Number(amountStr);
+    if (hasMoreThan2Decimals(amountStr)) { alert('Amount can have at most 2 decimal places (paise).'); return; }
+    const acc = accountsMap[from];
+    if (acc && amount > Number(acc.balance)) { alert(`Insufficient balance. ${from} has only ${inr(acc.balance)}.`); return; }
+
+    busy = true;
+    activeTxnThread = document.getElementById('txn-thread').value.trim();
+    const { ok, data } = await post('/transfers/start', {
+      thread_id: activeTxnThread, from_account: from,
+      to_account: document.getElementById('txn-to').value, amount,
+    });
+    busy = false;
+    if (!ok) { alert(errText(data)); return; }
+    updateApprovalUI(data);
+    if (data.status === 'COMPLETED') newTxnId();   // e.g. validation failed -> next try gets a fresh thread id
+  });
+
+  async function submitTransferDecision(decision) {
+    if (!activeTxnThread || !activeStage || busy) return;
+    const stage = activeStage;
+    const amount = document.getElementById('txn-amount').value;
+    const from = document.getElementById('txn-from').value.toUpperCase();
+    const to = document.getElementById('txn-to').value.toUpperCase();
+    const who = stage === 'CUSTOMER' ? '1st Approval: CUSTOMER' : '2nd Approval: REGEX BANK';
+    const verb = decision === 'yes' ? 'APPROVE' : 'REJECT';
+    const sure = await askConfirm(
+      `${who}`,
+      `Are you sure you want to ${verb} the transfer of ₹${amount} from ${from} to ${to}?`,
+      decision === 'yes' ? 'Yes, approve' : 'Yes, reject');
+    if (!sure) return;
+
+    busy = true;
+    document.querySelectorAll('#approval-buttons button').forEach(b => b.disabled = true);
+    const { ok, data } = await post('/transfers/resume', { thread_id: activeTxnThread, stage, decision });
+    busy = false;
+    document.querySelectorAll('#approval-buttons button').forEach(b => b.disabled = false);
+    if (!ok) { alert(errText(data)); return; }
+    updateApprovalUI(data);
+    if (data.status === 'COMPLETED') { newTxnId(); refreshAll(); }
+  }
+
+  // ---------- Chatbot ----------
+  const fmtChat = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>');
+  const SRC_LABEL = { kb: 'Knowledge Base', web: 'Web (general info)', db: 'Core Banking DB', system: '' };
+
+  function appendChatMsg(role, html) {
+    const box = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.innerHTML = html;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  async function sendChat(e) {
+    e.preventDefault();
+    const input = document.getElementById('chat-input');
+    const query = input.value.trim();
+    if (!query) return;
+    input.value = ''; input.disabled = true;
+    appendChatMsg('user', esc(query));
+    const typing = appendChatMsg('bot', '<em>Typing…</em>');
+    const { ok, data } = await post('/chatbot/ask', { chat_thread_id: 'chat-' + rid() + rid(), session_id: chatSession, query });
+    typing.remove();
+    input.disabled = false; input.focus();
+    if (!ok) { appendChatMsg('bot', esc(errText(data))); return; }
+    renderBotResponse(data);
+  }
+
+  function renderBotResponse(data) {
+    let extra = '';
+    if (data.status === 'PAUSED_FOR_BANK_APPROVAL') {
+      const id = esc(data.chat_thread_id);
+      extra += `
+        <div class="bank-approval-card" id="bank-guard-${id}">
+          <div style="font-size:12px;font-weight:700;color:#92400e;">Regex Bank Officer Approval Required</div>
+          <div style="font-size:11px;margin:4px 0 8px;">${esc(data.interrupt?.message || '')}</div>
+          <button class="btn btn-approve btn-sm" data-guard="${id}" data-d="yes">Bank Approve (YES)</button>
+          <button class="btn btn-reject btn-sm" data-guard="${id}" data-d="no">Bank Reject (NO)</button>
+        </div>`;
+    }
+    if (data.action_link) {
+      extra += `<br><a class="msg-link" href="${esc(data.action_link.url)}" onclick="toggleChat(false)">${esc(data.action_link.label)}</a>`;
+    }
+    const label = SRC_LABEL[data.source_type] || '';
+    if (data.status === 'COMPLETED' && label) {
+      const names = (data.sources || []).map(esc).join(', ');
+      extra += `<div class="src-tag">Source: ${label}${names ? ' — ' + names : ''}</div>`;
+    }
+    const div = appendChatMsg('bot', fmtChat(data.answer) + extra);
+    div.querySelectorAll('[data-guard]').forEach(b => b.onclick = () => resumeChatApproval(b.dataset.guard, b.dataset.d));
+  }
+
+  async function resumeChatApproval(threadId, decision) {
+    const sure = await askConfirm('Bank Officer Approval',
+      `Are you sure you want to ${decision === 'yes' ? 'APPROVE' : 'REJECT'} sharing this sensitive information?`,
+      decision === 'yes' ? 'Yes, approve' : 'Yes, reject');
+    if (!sure) return;
+    const card = document.getElementById(`bank-guard-${threadId}`);
+    if (card) card.remove();
+    const { ok, data } = await post('/chatbot/resume', { chat_thread_id: threadId, decision });
+    if (!ok) { appendChatMsg('bot', esc(errText(data))); return; }
+    renderBotResponse(data);
+  }
+
+
+  // ---------- Automation agent dashboard ----------
+  let lastDoneCount = null;
+  async function refreshAutomation() {
+    const [st, ev, dlq, act] = await Promise.all([
+      api('/automation/status'), api('/automation/events?limit=12'),
+      api('/automation/dlq'), api('/automation/actions?limit=12'),
+    ]);
+    if (!st.ok) return;
+    const c = st.data.counts;
+    document.getElementById('testlab').style.display = st.data.demo_ui ? 'block' : 'none';
+    document.querySelectorAll('.demo-only').forEach(b => b.style.display = st.data.demo_ui ? 'inline-block' : 'none');
+    if (st.data.demo_ui && !document.getElementById('lab-event').value) labNewId();
+    document.getElementById('auto-worker-pill').textContent =
+      st.data.worker_running ? `Agent running · ${st.data.workers} worker(s)` : 'Agent stopped';
+    document.getElementById('auto-stats').innerHTML = ['PENDING','PROCESSING','RETRY','DONE','DEAD']
+      .map(k => `<span class="badge ${k}">${k}: ${c[k] || 0}</span>`).join('') +
+      `<span class="badge">max attempts: ${st.data.config.max_attempts}</span>`;
+
+    document.getElementById('auto-events-tbody').innerHTML = (ev.data.events || []).map(e => `
+      <tr><td class="mono">${esc(e.event_key)}</td><td>${esc(e.event_type)}</td>
+      <td><span class="badge ${esc(e.status)}">${esc(e.status)}</span></td>
+      <td>${e.attempts}/${e.max_attempts}</td>
+      <td>${esc(Object.keys(e.steps_done || {}).join(', ') || '—')}</td>
+      <td>${e.status === 'RETRY' ? esc(e.next_attempt_at) : '—'}</td>
+      <td>${esc(e.last_error || '—')}</td></tr>`).join('') || '<tr><td colspan="7">No events yet.</td></tr>';
+
+    document.getElementById('auto-dlq-tbody').innerHTML = (dlq.data.dead_letters || []).map(d => `
+      <tr><td class="mono">${esc(d.event_key)}</td><td>${esc(d.event_type)}</td><td>${esc(d.reason)}</td>
+      <td>${d.attempts}</td><td>${esc(d.last_error || '—')}</td>
+      <td><span class="badge ${d.status === 'DEAD' ? 'DEAD' : 'DONE'}">${esc(d.status)}</span></td>
+      <td>${d.status === 'DEAD' ? `<button class="btn btn-primary btn-sm" data-replay="${esc(d.event_key)}">Replay</button>` : '—'}</td></tr>`
+    ).join('') || '<tr><td colspan="7">DLQ is empty.</td></tr>';
+    document.querySelectorAll('[data-replay]').forEach(b => b.onclick = () => replayDead(b.dataset.replay));
+
+    document.getElementById('auto-actions-tbody').innerHTML = (act.data.actions || []).map(a => `
+      <tr><td>${esc(a.created_at)}</td><td>${esc(a.action_type)}</td>
+      <td><span class="badge ${esc(a.severity)}">${esc(a.severity)}</span></td>
+      <td>${esc(a.account_id || '—')}</td><td>${esc(a.message)}</td></tr>`).join('') || '<tr><td colspan="5">No actions yet.</td></tr>';
+
+    if (lastDoneCount !== null && c.DONE !== lastDoneCount) refreshAll();   // webhook credits change balances
+    lastDoneCount = c.DONE;
+  }
+
+  function labNewId() { document.getElementById('lab-event').value = 'evt-' + rid(); }
+
+  async function labSend(extra) {
+    const box = document.getElementById('lab-result');
+    box.style.display = 'block'; box.textContent = 'Sending…';
+    const { ok, data } = await post('/automation/demo/webhook', {
+      account_id: document.getElementById('lab-account').value.trim(),
+      amount: Number(document.getElementById('lab-amount').value),
+      event_id: document.getElementById('lab-event').value.trim(), ...extra,
+    });
+    if (!ok) { box.textContent = 'Error: ' + errText(data); return; }
+    const counts = Object.entries(data.http_status_counts).map(([k, v]) => `${v}× HTTP ${k}`).join(', ');
+    const first = data.first_response;
+    const meaning = { 202: 'queued (new event)', 200: 'duplicate - ignored, already received', 401: 'WRONG signature - rejected',
+                      422: 'invalid data - rejected', 503: 'server problem' }[first.http_status] || '';
+    box.innerHTML = `<strong>${esc(counts)}</strong> — ${esc(meaning)}<br>Event key: <span class="mono">${esc(data.event_key)}</span>` +
+      (first.detail ? `<br>${esc(first.detail)}` : '');
+    refreshAutomation();
+  }
+
+  async function stuckEvent() {
+    const { ok, data } = await post('/automation/demo/stuck', {});
+    if (!ok) alert(errText(data));
+    refreshAutomation();
+  }
+
+  async function simulateEvent(failTimes, permanent) {
+    const { ok, data } = await post('/automation/simulate', { event_type: 'demo.flaky', fail_times: failTimes, permanent });
+    if (!ok) alert(errText(data));
+    refreshAutomation();
+  }
+
+  async function replayDead(eventKey) {
+    const yes = await askConfirm('Replay from DLQ?', `Put event ${eventKey} back on the queue? Finished steps are skipped and money is never credited twice.`, 'Yes, replay');
+    if (!yes) return;
+    const { ok, data } = await post('/automation/dlq/replay', { event_key: eventKey });
+    if (!ok) alert(errText(data));
+    refreshAutomation();
+  }
+
+  setInterval(() => { if (!document.hidden) refreshAutomation(); }, 4000);
+  refreshAutomation();
+
+  document.getElementById('txn-from').addEventListener('input', showBalanceHint);
+  newTxnId();
+  refreshAll();
+</script>
+</body>
+</html>

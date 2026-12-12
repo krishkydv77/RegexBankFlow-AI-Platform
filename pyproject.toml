@@ -1,0 +1,33 @@
+[project]
+name = "banking"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "krishan", email = "krishkydv77@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "ddgs>=9.0",
+    "faiss-cpu==1.9.0.post1",
+    "fastapi==0.115.6",
+    "fpdf2==2.8.2",
+    "langchain-community==0.3.13",
+    "langchain-core==0.3.28",
+    "langchain-groq==0.2.2",
+    "langchain-text-splitters==0.3.4",
+    "langgraph==0.2.60",
+    "mysql-connector-python==9.1.0",
+    "pydantic==2.10.4",
+    "pypdf==5.1.0",
+    "python-dotenv==1.0.1",
+    "sentence-transformers==3.3.1",
+    "uvicorn==0.34.0",
+]
+
+[project.scripts]
+banking = "banking:main"
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
